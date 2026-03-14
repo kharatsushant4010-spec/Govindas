@@ -1,0 +1,49 @@
+<!-- GOVINDA'S — Admin Navbar Component -->
+<header class="header" id="siteHeader">
+  <nav class="nav container">
+    <a href="index.html" class="logo">
+      <span class="logo-icon">🪷</span>
+      <span class="logo-text">GOVINDA'S</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">← Back to site</a></li>
+      <li><a href="admin.html" style="color:var(--blue);font-weight:600;">⚙️ Admin</a></li>
+    </ul>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+</header><script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyBbRbNVPgPAECNYlCtvvxmnk9TtBk2s-hY",
+  authDomain: "govindas-50faf.firebaseapp.com",
+  projectId: "govindas-50faf",
+    appId: "1:63971738694:web:ca1eb4e7e3963224ad3647",
+
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const navAuthItem = document.getElementById("navAuthItem");
+const navCartItem = document.getElementById("navCartItem");
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    navAuthItem.innerHTML = `<a href="#" id="logoutBtn">Logout</a>`;
+    navCartItem.style.display = "block";
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      signOut(auth);
+      location.reload();
+    });
+
+  } else {
+    navAuthItem.innerHTML = `<a href="login.html">Login</a>`;
+    navCartItem.style.display = "none";
+  }
+});
+</script>

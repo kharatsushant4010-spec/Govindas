@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Login Connection</title>
+    <style>
+        body { font-family: Arial; padding: 40px; max-width: 600px; margin: 0 auto; }
+        .test-box { padding: 20px; margin: 20px 0; border: 2px solid #ddd; border-radius: 8px; }
+        .success { background: #efe; border-color: #0a0; }
+        .error { background: #fee; border-color: #a00; }
+        button { padding: 10px 20px; margin: 10px 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>GOVINDA'S Login Test</h1>
+    
+    <div class="test-box" id="serverTest">
+        <h3>1. Server Connection</h3>
+        <button onclick="testServer()">Test Server</button>
+        <div id="serverResult"></div>
+    </div>
+    
+    <div class="test-box" id="registerTest">
+        <h3>2. Test Registration</h3>
+        <input type="email" id="testEmail" placeholder="test@example.com" style="width:200px; padding:8px; margin:5px;">
+        <input type="text" id="testUsername" placeholder="testuser" style="width:150px; padding:8px; margin:5px;">
+        <input type="password" id="testPassword" placeholder="password123" style="width:150px; padding:8px; margin:5px;">
+        <br>
+        <button onclick="testRegister()">Test Register</button>
+        <div id="registerResult"></div>
+    </div>
+    
+    <div class="test-box" id="loginTest">
+        <h3>3. Test Login</h3>
+        <input type="text" id="loginEmail" placeholder="email or username" style="width:200px; padding:8px; margin:5px;">
+        <input type="password" id="loginPassword" placeholder="password" style="width:150px; padding:8px; margin:5px;">
+        <br>
+        <button onclick="testLogin()">Test Login</button>
+        <div id="loginResult"></div>
+    </div>
+    
+    <script>
+        const base = window.location.origin || 'http://localhost:3000';
+        
+        async function testServer() {
+            const result = document.getElementById('serverResult');
+            result.innerHTML = 'Testing...';
+            try {
+                const res = await fetch(base + '/api/health');
+                const data = await res.json();
+                if (data.ok && data.db) {
+                    result.innerHTML = '<div class="success">✓ Server is running and MongoDB is connected!</div>';
+                } else {
+                    result.innerHTML = '<div class="error">✗ Server responded but MongoDB not connected</div>';
+                }
+            } catch (err) {
+                result.innerHTML = '<div class="error">✗ Cannot connect to server. Make sure you ran: npm start<br>Error: ' + err.message + '</div>';
+            }
+        }
+        
+        async function testRegister() {
+            const email = document.getElementById('testEmail').value;
+            const username = document.getElementById('testUsername').value;
+            const password = document.getElementById('testPassword').value;
+            const result = document.getElementById('registerResult');
+            
+            if (!email || !username || !password) {
+                result.innerHTML = '<div class="error">Please fill all fields</div>';
+                return;
+            }
+            
+            result.innerHTML = 'Registering...';
+            try {
+                const res = await fetch(base + '/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, username, password })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    result.innerHTML = '<div class="success">✓ Registration successful! Token: ' + (data.token ? 'Yes' : 'No') + '</div>';
+                } else {
+                    result.innerHTML = '<div class="error">✗ ' + (data.message || 'Registration failed') + '</div>';
+                }
+            } catch (err) {
+                result.innerHTML = '<div class="error">✗ Error: ' + err.message + '</div>';
+            }
+        }
+        
+        async function testLogin() {
+            const emailOrUsername = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const result = document.getElementById('loginResult');
+            
+            if (!emailOrUsername || !password) {
+                result.innerHTML = '<div class="error">Please fill all fields</div>';
+                return;
+            }
+            
+            result.innerHTML = 'Logging in...';
+            try {
+                const res = await fetch(base + '/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ emailOrUsername, password })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    result.innerHTML = '<div class="success">✓ Login successful! User: ' + data.user.email + '</div>';
+                } else {
+                    result.innerHTML = '<div class="error">✗ ' + (data.message || 'Login failed') + '</div>';
+                }
+            } catch (err) {
+                result.innerHTML = '<div class="error">✗ Error: ' + err.message + '</div>';
+            }
+        }
+        
+        // Auto-test server on load
+        window.onload = () => testServer();
+    </script>
+</body>
+</html>
